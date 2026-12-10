@@ -66,3 +66,17 @@ No exact marginal consistency or physical constraints are enforced.
 Continuous reconstruction, cascade scores, classical junction-tree/transport
 baselines, and TurboQuant compression remain to be implemented. Neither
 the smoke test nor training has been executed in the PR authoring session.
+
+## CPU smoke results
+
+PyTorch 2.10.0 CPU, one OpenMP thread. The model and smoke test were
+reconstructed locally from the fetched PR source (direct GitHub checkout
+was unavailable in the execution container). The small synthetic smoke
+test passed, including backward, sampling and row/region permutation checks.
+A separate synthetic shape test used 105 variables, 21 dates, 3 channels,
+15 overlapping 20-variable regions, 4 samples per region, 2 target paths
+and hidden width 16. Both graph and graph-free models completed a forward,
+backward and AdamW step, and generated samples of shape (2,105,21,3).
+Initial losses were 2.7762 and 2.8200 nats/token respectively; these are
+untrained smoke values, not comparative performance results. The actual
+bowling physics data pipeline and full training remain untested.
