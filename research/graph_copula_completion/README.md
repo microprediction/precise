@@ -37,3 +37,32 @@ this pairwise-independent generator. Empirical TV includes finite-sample noise.
 
 No numerical results are claimed here; training has not been run by the author
 of this draft PR.
+
+## Bowling path experiment
+
+The HumpDay simulator is adapted with optional pin trajectory recording.
+Each episode has its own random throw distribution, 105 pins, overlapping
+20-pin neighborhoods and independently simulated clouds. The target is an
+independent full-system ensemble. Generate separate episodes offline:
+
+    mkdir -p train test
+    for s in $(seq 1 20); do python bowling_data.py --seed "$s" --output "train/$s.npz"; done
+    for s in $(seq 1001 1005); do python bowling_data.py --seed "$s" --output "test/$s.npz"; done
+    python test_region_model.py
+    python region_model.py --train 'train/*.npz' --test 'test/*.npz'
+
+The region model uses shared empirical quantile edges fitted only to input
+clouds, a per-pin temporal GRU, permutation-invariant sample pooling, weighted
+region overlap message passing and a time-major autoregressive categorical
+decoder. It supports variable region count, pin count and path length (within
+each episode regions must have equal size). It compares graph messages with
+global mean messages. The output is a normalized discrete joint path law.
+
+Limitations: the decoder is serial and expensive for 105 pins; start with
+coarse temporal stride and small episodes. Region embeddings are pooled,
+not yet explicit joint separator density tokens. Quantile bins have ties
+and do not imply uniform margins for collision indicators or stationary pins.
+No exact marginal consistency or physical constraints are enforced.
+Continuous reconstruction, cascade scores, classical junction-tree/transport
+baselines, and TurboQuant compression remain to be implemented. Neither
+the smoke test nor training has been executed in the PR authoring session.
