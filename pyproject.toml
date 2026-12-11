@@ -7,7 +7,7 @@ name = "precise"
 version = "1.1.0"
 description = "Online (incremental) covariance and correlation estimation — the online complement to sklearn.covariance"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Peter Cotton", email = "peter.cotton@microprediction.com" }]
@@ -23,7 +23,6 @@ keywords = [
 ]
 classifiers = [
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -69,7 +68,7 @@ select = ["E", "W", "F", "I", "B", "UP"]
 ignore = ["E741"]  # ambiguous variable names (i, l) are fine in math code
 
 [tool.mypy]
-# The *type-checking* target, not the supported runtime: `requires-python` still admits 3.9, and
+# The *type-checking* target, not the supported runtime: `requires-python` starts at 3.10, and
 # ruff's target-version = "py39" is what keeps 3.9-incompatible syntax out of the tree. Two lower
 # bounds force this value. mypy no longer accepts a target below 3.10 ("Python 3.9 is not
 # supported"), and numpy's bundled stubs use PEP 695 `type` statements, which mypy parses against
