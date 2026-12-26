@@ -56,14 +56,14 @@ def rolling_oos(returns, train_len=60, test_len=21, step=21):
         this = {}
         for E in ests:
             w = _gmv_weights(E().fit(train).covariance_)
-            this[E.__name__] = float(np.mean((test @ w) ** 2))
+            this[E.__name__] = float(np.var(test @ w))
             per_roll[E.__name__].append(this[E.__name__])
         rec = suggest(train, top=1)[0].__name__
         counts[rec] = counts.get(rec, 0) + 1
         rec_roll.append(this[rec])
         oracle_roll.append(min(this.values()))
         ew = np.ones(p) / p
-        ew_roll.append(float(np.mean((test @ ew) ** 2)))
+        ew_roll.append(float(np.var(test @ ew)))
 
     def annvol(v):
         return float(np.sqrt(252.0 * np.mean(v)))
