@@ -23,6 +23,8 @@ All notable changes to `precise` are documented here. The format follows
   file name is one Windows cannot hold.
 
 ### Fixed
+- `GMVVariance` and `research/oos_equity.py` now compute the centered out-of-sample portfolio
+  variance (`np.var`) so nonzero return means leave covariance scores and rankings unchanged.
 - The repository can be cloned on Windows: twelve legacy research scripts whose names contained
   `?` and `:` were renamed.
 

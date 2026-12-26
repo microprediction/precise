@@ -66,3 +66,33 @@ def test_registry():
     assert assessor_from_name("BlockPseudoLikelihood").name == "BlockPseudoLikelihood"
     with pytest.raises(KeyError):
         assessor_from_name("NoSuchAssessor")
+
+
+def test_gmv_variance_is_shift_invariant_and_preserves_ranking():
+    from precise.assessment import GMVVariance
+
+    X0 = np.array(
+        [
+            [np.sqrt(0.02), 0.0],
+            [-np.sqrt(0.02), 0.0],
+            [0.0, np.sqrt(2.0)],
+            [0.0, -np.sqrt(2.0)],
+        ]
+    )
+    X_shifted = X0 + np.array([2.0, 0.0])
+
+    good = np.diag([0.01, 1.0])
+    bad = np.diag([1.0, 0.01])
+    judge = GMVVariance()
+
+    s_good_0 = judge.score(good, X_test=X0)
+    s_bad_0 = judge.score(bad, X_test=X0)
+    s_good_shifted = judge.score(good, X_test=X_shifted)
+    s_bad_shifted = judge.score(bad, X_test=X_shifted)
+
+    assert s_good_0 == pytest.approx(-1.0 / 101.0)
+    assert s_bad_0 == pytest.approx(-10000.01 / 10201.0)
+    assert s_good_shifted == pytest.approx(s_good_0)
+    assert s_bad_shifted == pytest.approx(s_bad_0)
+    assert s_good_0 > s_bad_0
+    assert s_good_shifted > s_bad_shifted

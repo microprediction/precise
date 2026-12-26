@@ -153,7 +153,7 @@ class GMVVariance(Assessor):
         cov = np.asarray(cov, dtype=float)
         w = try_invert(cov) @ np.ones(len(cov))
         w = w / w.sum()
-        return -float(np.mean((X_test @ w) ** 2))
+        return -float(np.var(np.asarray(X_test, dtype=float) @ w))
 
 
 class VariogramScore(Assessor):
