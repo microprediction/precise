@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from precise._linalg import EPS
 from precise.base import BaseOnlineCovariance
 
 
@@ -57,12 +58,14 @@ class FactorCovariance(BaseOnlineCovariance):
             mean = (1 - r) * s["mean"] + r * x
             var = (1 - r) * s["var"] + r * sq
 
+        thresh = EPS * float(np.sum(var))
         V = np.array(s["V"], dtype=float)
         u = dev.copy()
         for j in range(k):
-            norm = np.linalg.norm(V[j])
-            if norm < 1e-12:
-                V[j] = u  # seed an empty component, one per early step
+            norm = float(np.linalg.norm(V[j]))
+            if norm <= thresh:
+                # Variance-scaled seed (||V[j]|| == lr * ||u||^2), matching the CCIPCA update.
+                V[j] = lr * float(np.linalg.norm(u)) * u
                 break
             vhat = V[j] / norm
             proj = float(u @ vhat)
@@ -82,14 +85,17 @@ class FactorCovariance(BaseOnlineCovariance):
 
     def _state_to_cov(self, state: dict) -> np.ndarray:
         V = np.asarray(state["V"], dtype=float)
+        var = np.asarray(state["var"], dtype=float)
+        thresh = EPS * float(np.sum(var))
         p = state["n_dim"]
         factor = np.zeros((p, p))
         captured = np.zeros(p)
         for vj in V:
-            norm = np.linalg.norm(vj)
-            if norm > 1e-12:
-                factor += np.outer(vj, vj) / norm  # = lambda * vhat vhatᵀ  (since ||vj|| == lambda)
-                captured += norm * (vj / norm) ** 2
+            norm = float(np.linalg.norm(vj))
+            if norm > thresh:
+                vhat = vj / norm
+                factor += norm * np.outer(vhat, vhat)  # = lambda * vhat vhatᵀ
+                captured += norm * vhat * vhat
         # Idiosyncratic residual makes the diagonal match the tracked total variance.
-        resid = np.maximum(np.asarray(state["var"], dtype=float) - captured, 0.0)
+        resid = np.maximum(var - captured, 0.0)
         return factor + np.diag(resid)

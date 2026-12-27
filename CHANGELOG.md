@@ -23,6 +23,9 @@ All notable changes to `precise` are documented here. The format follows
   file name is one Windows cannot hold.
 
 ### Fixed
+- `FactorCovariance` is now scale equivariant: empty-component detection uses a threshold relative
+  to the tracked total variance rather than an absolute `1e-12`, and new components are seeded in
+  variance units (`lr * ||u|| * u`) so `C(aX) == a^2 C(X)` holds across input scales.
 - The repository can be cloned on Windows: twelve legacy research scripts whose names contained
   `?` and `:` were renamed.
 
