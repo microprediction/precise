@@ -66,7 +66,7 @@ def test_the_estimate_tracks_the_data_scale(cls, scale):
     )
 
 
-@pytest.mark.parametrize("scale", [1e-3, 1e-6, 1e-7, 1e-9, -1e-9, 1e9])
+@pytest.mark.parametrize("scale", [1e-3, 1e-6, 1e-7, 1e-9, -1e-9, 1e9, 1e-80, 1e80])
 def test_factor_covariance_is_scale_equivariant(scale):
     rng = np.random.default_rng(42)
     f = rng.standard_normal(2_000)

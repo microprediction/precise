@@ -58,12 +58,13 @@ class FactorCovariance(BaseOnlineCovariance):
             mean = (1 - r) * s["mean"] + r * x
             var = (1 - r) * s["var"] + r * sq
 
-        thresh = EPS * float(np.sum(var))
+        # V holds variances: norms are taken relative to the total, which cannot overflow
+        total = float(np.sum(var)) or 1.0
         V = np.array(s["V"], dtype=float)
         u = dev.copy()
         for j in range(k):
-            norm = float(np.linalg.norm(V[j]))
-            if norm <= thresh:
+            norm = total * float(np.linalg.norm(V[j] / total))
+            if norm <= EPS * total:
                 # Variance-scaled seed (||V[j]|| == lr * ||u||^2), matching the CCIPCA update.
                 V[j] = lr * float(np.linalg.norm(u)) * u
                 break
@@ -86,13 +87,13 @@ class FactorCovariance(BaseOnlineCovariance):
     def _state_to_cov(self, state: dict) -> np.ndarray:
         V = np.asarray(state["V"], dtype=float)
         var = np.asarray(state["var"], dtype=float)
-        thresh = EPS * float(np.sum(var))
+        total = float(np.sum(var)) or 1.0
         p = state["n_dim"]
         factor = np.zeros((p, p))
         captured = np.zeros(p)
         for vj in V:
-            norm = float(np.linalg.norm(vj))
-            if norm > thresh:
+            norm = total * float(np.linalg.norm(vj / total))
+            if norm > EPS * total:
                 vhat = vj / norm
                 factor += norm * np.outer(vhat, vhat)  # = lambda * vhat vhatᵀ
                 captured += norm * vhat * vhat
