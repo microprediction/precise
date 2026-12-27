@@ -12,6 +12,7 @@ import pytest
 from precise import (
     AdaptiveEwaCovariance,
     DCCCovariance,
+    DiagonalCovariance,
     EmpiricalCovariance,
     EwaCovariance,
     FactorCovariance,
@@ -61,6 +62,37 @@ def test_diff_matches_numpy_on_differences():
     est = EmpiricalCovariance(diff=True).fit(X)
     expected = np.cov(np.diff(X, axis=0), rowvar=False, bias=True)
     assert np.allclose(est.covariance_, expected, atol=1e-8)
+
+
+def test_diagonal_burn_in_is_translation_invariant_and_matches_ewa_diag():
+    # Two-point exact check against population variance.
+    X_pair = np.array([[0.0], [2.0]])
+    diag_pair = DiagonalCovariance(r=0.05).fit(X_pair)
+    assert np.allclose(diag_pair.location_, [1.0], atol=1e-12)
+    assert np.allclose(diag_pair.covariance_, [[1.0]], atol=1e-12)
+
+    # Constant streams must have zero variance throughout burn-in regardless of level.
+    for shift in (0.0, 0.01, 0.10, -5.0):
+        est = DiagonalCovariance(r=0.05).fit(np.full((20, 3), shift))
+        assert np.allclose(est.covariance_, 0.0, atol=0.0)
+
+    # Step-by-step check across burn-in (first 20 ticks at r=0.05) and into exponential decay.
+    rng = np.random.default_rng(14)
+    X = rng.standard_normal((50, 3))
+    offset = np.array([10.0, -5.0, 100.0])
+    diag = DiagonalCovariance(r=0.05)
+    shifted = DiagonalCovariance(r=0.05)
+    ewa = EwaCovariance(r=0.05)
+    for t, row in enumerate(X, start=1):
+        diag.partial_fit(row)
+        shifted.partial_fit(row + offset)
+        ewa.partial_fit(row)
+        if t <= 20:
+            expected_var = np.var(X[:t], axis=0, ddof=0)
+            assert np.allclose(diag.covariance_, np.diag(expected_var), atol=1e-12)
+        assert np.allclose(diag.location_, ewa.location_, atol=1e-12)
+        assert np.allclose(diag.covariance_, np.diag(np.diag(ewa.covariance_)), atol=1e-12)
+        assert np.allclose(shifted.covariance_, diag.covariance_, rtol=1e-10, atol=1e-10)
 
 
 # --------------------------------------------------------------- robustness

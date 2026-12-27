@@ -23,6 +23,10 @@ All notable changes to `precise` are documented here. The format follows
   file name is one Windows cannot hold.
 
 ### Fixed
+- `DiagonalCovariance` now uses Welford's cross-product `(x - old_mean) * (x - new_mean)` during
+  burn-in, making it translation invariant and matching the diagonal of `EwaCovariance` (and
+  `EmpiricalCovariance` during burn-in). Previously it averaged squared deviations from the old
+  mean.
 - The repository can be cloned on Windows: twelve legacy research scripts whose names contained
   `?` and `:` were renamed.
 

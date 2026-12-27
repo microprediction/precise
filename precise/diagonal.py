@@ -38,13 +38,12 @@ class DiagonalCovariance(BaseOnlineCovariance):
     def _update_state(self, s: dict, x: np.ndarray) -> dict:
         n = s["n_samples"] + 1
         dev = x - s["mean"]
-        sq = dev * dev
         if n <= s["n_burn"]:
             mean = s["mean"] + dev / n
-            var = s["var"] + (sq - s["var"]) / n
+            var = s["var"] * (n - 1) / n + dev * ((x - mean) / n)
         else:
             mean = (1 - s["r"]) * s["mean"] + s["r"] * x
-            var = (1 - s["r"]) * s["var"] + s["r"] * sq
+            var = (1 - s["r"]) * s["var"] + s["r"] * (dev * dev)
         return {
             "n_dim": s["n_dim"],
             "n_samples": n,
