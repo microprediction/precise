@@ -279,6 +279,7 @@ def test_constant_feature_does_not_crash(Est):
     C = est.covariance_
     assert np.all(np.isfinite(C))
     assert np.all(np.isfinite(est.correlation_))  # must not divide-by-zero to nan/inf
+    assert np.allclose(np.diag(est.correlation_), 1.0)
     assert np.all(np.isfinite(est.precision_))  # try_invert must fall back gracefully
 
 
