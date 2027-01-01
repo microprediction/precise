@@ -11,6 +11,7 @@ import pytest
 
 from precise import (
     AdaptiveEwaCovariance,
+    ConditionalCovariance,
     DCCCovariance,
     EmpiricalCovariance,
     EwaCovariance,
@@ -281,6 +282,18 @@ def test_constant_feature_does_not_crash(Est):
     assert np.all(np.isfinite(est.correlation_))  # must not divide-by-zero to nan/inf
     assert np.allclose(np.diag(est.correlation_), 1.0)
     assert np.all(np.isfinite(est.precision_))  # try_invert must fall back gracefully
+
+
+def test_conditional_constant_feature_keeps_variance_floor():
+    rng = np.random.default_rng(10)
+    X = rng.standard_normal((400, 3))
+    X[:, 1] = 0.0
+    est = ConditionalCovariance().fit(X)
+    assert est.covariance_[1, 1] == pytest.approx(1e-12, abs=0)
+    assert np.allclose(np.diag(est.correlation_), 1.0)
+    est.partial_fit(np.array([0.0, 1e-12, 0.0]))
+    assert est.covariance_[1, 1] == pytest.approx(1e-12, abs=0)
+    assert np.allclose(np.diag(est.correlation_), 1.0)
 
 
 def test_unfitted_raises():
