@@ -23,6 +23,8 @@ All notable changes to `precise` are documented here. The format follows
   file name is one Windows cannot hold.
 
 ### Fixed
+- A zero or sub-floor variance keeps a unit correlation diagonal, so `ConditionalCovariance` no
+  longer cancels its volatility floor on a constant feature.
 - The repository can be cloned on Windows: twelve legacy research scripts whose names contained
   `?` and `:` were renamed.
 

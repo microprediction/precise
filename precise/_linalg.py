@@ -35,8 +35,11 @@ def cov_to_corrcoef(a: np.ndarray) -> np.ndarray:
     largest = float(variances.max()) if variances.size else 0.0
     floor = EPS * largest if largest > 0.0 else EPS
     safe = np.clip(variances, floor, None)
-    denominator = np.sqrt(safe[np.newaxis, :] * safe[:, np.newaxis])
-    return a / denominator
+    s = np.sqrt(safe)
+    corr = a / s[:, None] / s[None, :]
+    below = np.flatnonzero((variances == 0.0) | ((variances > 0.0) & (variances < floor)))
+    corr[below, below] = 1.0
+    return corr
 
 
 def is_positive_def(a: np.ndarray) -> bool:
